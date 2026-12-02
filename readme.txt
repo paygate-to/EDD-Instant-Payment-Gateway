@@ -22,7 +22,7 @@ Sell digital downloads by card without a merchant account. Customers pay on PayG
 * Zero chargebacks: all payments are final.
 * Signed payment confirmations, checked against the bundled PayGate.to public key.
 * Orders complete automatically; underpaid or unexpected payments are put on hold with a note.
-* Optional white-label checkout domain and free dedicated API endpoint.
+* Your own white-label checkout domain and free dedicated API endpoint (both required).
 * Fees: 1% + provider fees.
 
 Step-by-step guide: https://paygate.to/instant-payment-gateway/easy-digital-downloads/

@@ -16,7 +16,7 @@ Instant Easy Digital Downloads payment gateway to accept credit or debit cards, 
   - repeated and simultaneous confirmations are recorded once;
   - when PayGate.to lists the payout addresses, at least 90% of the payout must go to your wallet;
   - the amount received is compared with the order total as it is at that moment, and recorded on the order.
-- Works with your own checkout domain and a free dedicated API endpoint ([custom domain guide](https://paygate.to/white-label-api-custom-domain-guide/)).
+- Requires your own checkout domain and a free dedicated API endpoint ([custom domain guide](https://paygate.to/white-label-api-custom-domain-guide/)). The shared api.paygate.to and checkout.paygate.to no longer accept store payments.
 - Fees: **1% + provider fees**.
 
 📘 **Step-by-step guide:** [https://paygate.to/instant-payment-gateway/easy-digital-downloads/](https://paygate.to/instant-payment-gateway/easy-digital-downloads/)
@@ -51,10 +51,11 @@ Instant Easy Digital Downloads payment gateway to accept credit or debit cards, 
    | Field | What to enter |
    |---|---|
    | USDC (Polygon) wallet for payouts (required) | Your Polygon address (`0x...`) |
-   | Provider | Leave empty for the hosted page with every available provider (recommended). Enter a provider id such as `wert` or `stripe` to send customers straight to it ([provider list](https://api.paygate.to/control/provider-status)). |
+   | Provider | Leave empty for the hosted page with every available provider (recommended). Enter a provider id such as `wert` or `stripe` to send customers straight to it (provider list: `control/provider-status` on your API endpoint). |
    | Fees tolerance | Share of the order total (in USD) that must arrive for the order to complete. Default 60%, because card providers take their fee from the payment. A customer who edits the amount on the payment page can pay down to this share, so raise it (for example to 80% or 90%) once you know the fees of the providers your customers use. |
-   | Dedicated API endpoint | Optional: your free endpoint, e.g. `api-yourshop-1a2b3c.paygate.to` |
-   | Checkout domain, colour, logo URL | Optional white-label settings for the hosted page |
+   | Dedicated API endpoint | Required: your free endpoint, e.g. `api-yourshop-1a2b3c4d5e6f7a8b9c0d1e2f.paygate.to`, or your own API domain |
+   | Checkout domain | Required: your own checkout domain, e.g. `checkout.yourdomain.com` |
+   | Colour, logo URL | Optional white-label settings for the hosted page |
 
    Click **Save Changes**.
 6. **Test with an order.** At checkout the customer chooses **Credit / debit card** and clicks **Purchase**. They are sent to the secure payment page. When the payment is confirmed, the order is marked **Completed** and the download links are emailed as usual.

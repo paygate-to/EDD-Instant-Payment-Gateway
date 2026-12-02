@@ -46,6 +46,7 @@ final class PayGate_EDD_Card {
         add_action( 'edd_' . self::ID . '_cc_form', array( __CLASS__, 'checkout_note' ) );
         add_action( 'edd_gateway_' . self::ID, array( __CLASS__, 'process_purchase' ) );
         add_action( 'init', array( __CLASS__, 'listen' ) );
+        add_action( 'admin_notices', array( __CLASS__, 'endpoint_notice' ) );
         add_filter( 'plugin_action_links_' . plugin_basename( __FILE__ ), array( __CLASS__, 'action_links' ) );
     }
 
@@ -86,7 +87,7 @@ final class PayGate_EDD_Card {
                 'desc' => sprintf(
                     /* translators: %s: provider status URL */
                     __( 'Leave empty for the hosted page with every provider that works for the customer (recommended), or enter one provider id such as wert or stripe. <a href="%s" target="_blank" rel="noopener">Provider ids and status</a>', 'paygate-edd' ),
-                    'https://api.paygate.to/control/provider-status'
+                    '' !== self::api_host() ? 'https://' . self::api_host() . '/control/provider-status' : 'https://paygate.to/white-label-api-custom-domain-guide/#dedicated-endpoint'
                 ),
                 'type' => 'text',
                 'size' => 'regular',
@@ -106,15 +107,23 @@ final class PayGate_EDD_Card {
             ),
             self::ID . '_api_domain'      => array(
                 'id'   => self::ID . '_api_domain',
-                'name' => __( 'Dedicated API endpoint (optional)', 'paygate-edd' ),
-                'desc' => __( 'Your free DDoS-protected endpoint, for example api-yourshop-1a2b3c.paygate.to. Empty = api.paygate.to.', 'paygate-edd' ),
+                'name' => __( 'Dedicated API endpoint (required)', 'paygate-edd' ),
+                'desc' => sprintf(
+                    /* translators: %s: custom domain guide URL */
+                    __( 'Your free DDoS-protected endpoint, for example api-yourshop-1a2b3c4d5e6f7a8b9c0d1e2f.paygate.to (<a href="%s" target="_blank" rel="noopener">get yours</a>), or your own API domain. The shared api.paygate.to is no longer accepted.', 'paygate-edd' ),
+                    'https://paygate.to/white-label-api-custom-domain-guide/#dedicated-endpoint'
+                ),
                 'type' => 'text',
                 'size' => 'regular',
             ),
             self::ID . '_checkout_domain' => array(
                 'id'   => self::ID . '_checkout_domain',
-                'name' => __( 'Checkout domain (optional)', 'paygate-edd' ),
-                'desc' => __( 'Your white-label checkout domain. Empty = checkout.paygate.to.', 'paygate-edd' ),
+                'name' => __( 'Checkout domain (required)', 'paygate-edd' ),
+                'desc' => sprintf(
+                    /* translators: %s: custom domain guide URL */
+                    __( 'Your own white-label checkout domain, for example checkout.yourdomain.com (<a href="%s" target="_blank" rel="noopener">custom domain guide</a>). PayGate addresses such as checkout.paygate.to are no longer accepted.', 'paygate-edd' ),
+                    'https://paygate.to/white-label-api-custom-domain-guide/'
+                ),
                 'type' => 'text',
                 'size' => 'regular',
             ),
@@ -157,6 +166,11 @@ final class PayGate_EDD_Card {
         $wallet = (string) self::opt( 'wallet' );
         if ( '' === $wallet ) {
             edd_set_error( 'paygate_not_configured', __( 'This payment method is not available right now.', 'paygate-edd' ) );
+            edd_send_back_to_checkout( '?payment-mode=' . self::ID );
+            return;
+        }
+        if ( '' === self::api_host() || '' === self::checkout_host() ) {
+            edd_set_error( 'paygate_not_configured', __( 'This payment method is not set up yet. Please choose another payment method or contact the store.', 'paygate-edd' ) );
             edd_send_back_to_checkout( '?payment-mode=' . self::ID );
             return;
         }
@@ -348,12 +362,42 @@ final class PayGate_EDD_Card {
         return is_string( $value ) ? trim( $value ) : $value;
     }
 
+    /**
+     * The store's API endpoint: a dedicated PayGate endpoint (api-….paygate.to) or its own API domain.
+     * '' when not set, not valid, or another PayGate address such as the shared api.paygate.to.
+     */
     private static function api_host() {
-        return self::host( (string) self::opt( 'api_domain' ), 'api.paygate.to' );
+        $host = self::host( (string) self::opt( 'api_domain' ), '' );
+        if ( preg_match( '/^api-(?:[a-z0-9]{1,34}-)?[0-9a-f]{24}\.paygate\.to$/', $host ) ) {
+            return $host;
+        }
+
+        return self::is_paygate_host( $host ) ? '' : $host;
     }
 
+    /** The store's own checkout domain; PayGate addresses such as checkout.paygate.to are not accepted. '' when not set. */
     private static function checkout_host() {
-        return self::host( (string) self::opt( 'checkout_domain' ), 'checkout.paygate.to' );
+        $host = self::host( (string) self::opt( 'checkout_domain' ), '' );
+
+        return self::is_paygate_host( $host ) ? '' : $host;
+    }
+
+    private static function is_paygate_host( $host ) {
+        return 'paygate.to' === $host || 'paygate.sbs' === $host || (bool) preg_match( '/\.paygate\.(to|sbs)$/', $host );
+    }
+
+    /**
+     * Admin notice while the gateway is active without its own API endpoint and checkout domain:
+     * customers who choose it at checkout get an error until both are set.
+     */
+    public static function endpoint_notice() {
+        if ( ! current_user_can( 'manage_shop_settings' ) || ! edd_is_gateway_active( self::ID ) || ( '' !== self::api_host() && '' !== self::checkout_host() ) ) {
+            return;
+        }
+        echo '<div class="notice notice-error"><p><strong>' . esc_html__( 'PayGate.to: card payments cannot be completed until you add your own API endpoint and checkout domain.', 'paygate-edd' ) . '</strong> '
+            . esc_html__( 'The shared api.paygate.to and checkout.paygate.to no longer accept store payments.', 'paygate-edd' ) . ' '
+            . '<a href="' . esc_url( 'https://paygate.to/white-label-api-custom-domain-guide/#dedicated-endpoint' ) . '" target="_blank" rel="noopener">' . esc_html__( 'Get your dedicated endpoint', 'paygate-edd' ) . '</a>'
+            . ' · <a href="' . esc_url( admin_url( 'edit.php?post_type=download&page=edd-settings&tab=gateways&section=' . self::ID ) ) . '">' . esc_html__( 'PayGate.to settings', 'paygate-edd' ) . '</a></p></div>';
     }
 
     private static function host( $value, $default ) {
