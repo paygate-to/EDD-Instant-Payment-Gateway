@@ -3,9 +3,8 @@
  * Plugin Name: PayGate.to Card Payments for Easy Digital Downloads
  * Plugin URI: https://paygate.to/instant-payment-gateway/easy-digital-downloads/
  * Description: Accept Visa, Mastercard, Apple Pay and Google Pay in Easy Digital Downloads with instant payouts in USDC to your own wallet. No KYC.
- * Version: 1.0.0
+ * Version: 1.0.1
  * Requires at least: 6.2
- * Tested up to: 7.1.3
  * Requires PHP: 7.4
  * Author: PayGate.to
  * Author URI: https://paygate.to/
@@ -24,7 +23,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 final class PayGate_EDD_Card {
 
     const ID      = 'paygate_card';
-    const VERSION = '1.0.0';
+    const VERSION = '1.0.1';
     const NAME    = 'PayGate.to Card Payments for Easy Digital Downloads';
 
     /** Native coins a card payout can arrive in => their PayGate.to coin path (priced via info.php). */
@@ -642,11 +641,14 @@ final class PayGate_EDD_Card {
     private static function lock( $order_id ) {
         global $wpdb;
 
+        // A MySQL named lock: it must reach the database every time, so it cannot be cached.
+        // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
         return 1 === (int) $wpdb->get_var( $wpdb->prepare( 'SELECT GET_LOCK(%s, 20)', self::lock_name( $order_id ) ) );
     }
 
     public static function unlock( $order_id ) {
         global $wpdb;
+        // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
         $wpdb->get_var( $wpdb->prepare( 'SELECT RELEASE_LOCK(%s)', self::lock_name( $order_id ) ) );
     }
 

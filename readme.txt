@@ -2,8 +2,8 @@
 Contributors: paygatedotto
 Tags: easy digital downloads, edd, payment gateway, credit card, apple pay
 Requires at least: 6.2
-Tested up to: 7.1.3
-Stable tag: 1.0.0
+Tested up to: 7.1
+Stable tag: 1.0.1
 Requires PHP: 7.4
 License: GPLv3
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
@@ -67,5 +67,15 @@ If your website falls under the [prohibited business list](https://paygate.to/in
 
 == Changelog ==
 
+= 1.0.1 =
+* Changed: your own dedicated API endpoint and your own checkout domain are now required. The shared api.paygate.to and checkout.paygate.to no longer accept store payments, so there is no longer a default.
+* Changed: until both are set, the gateway sends customers back to checkout with a clear message and creates no payment, and an admin notice explains what to add.
+* Changed: "Tested up to" is now only in readme.txt and lists the major WordPress version, as WordPress.org requires. Passes the WordPress Plugin Check.
+
 = 1.0.0 =
 * First release.
+
+== Upgrade Notice ==
+
+= 1.0.1 =
+Action required: add your free dedicated API endpoint and your own checkout domain in Downloads > Settings > Payments. The shared PayGate addresses no longer accept store payments.
