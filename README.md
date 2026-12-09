@@ -22,7 +22,7 @@ Instant Easy Digital Downloads payment gateway to accept credit or debit cards, 
 
 📘 **Step-by-step guide:** [https://paygate.to/instant-payment-gateway/easy-digital-downloads/](https://paygate.to/instant-payment-gateway/easy-digital-downloads/)
 
-![Card gateway settings in Easy Digital Downloads](screenshots/settings.png)
+![Card gateway settings in Easy Digital Downloads: USDC (Polygon) wallet, dedicated API endpoint and checkout domain](screenshots/settings.png)
 
 ## Requirements
 
@@ -30,6 +30,7 @@ Instant Easy Digital Downloads payment gateway to accept credit or debit cards, 
 - PHP 7.4 or newer with the OpenSSL extension.
 - Your site reachable at its public **https** address. Payment confirmations are sent to `https://your-site/index.php?edd-listener=paygate_card`.
 - A USDC (Polygon) wallet address.
+- A free [dedicated API endpoint](https://paygate.to/white-label-api-custom-domain-guide/#dedicated-endpoint) and your own checkout domain, or the free `workers.dev` address of a Cloudflare worker if you have no domain ([custom domain guide](https://paygate.to/white-label-api-custom-domain-guide/), [no-domain setup](https://paygate.to/white-label-api-custom-domain-guide/#no-domain)).
 
 ## Installation
 
@@ -47,7 +48,7 @@ Instant Easy Digital Downloads payment gateway to accept credit or debit cards, 
 
    ![Active Gateways in Easy Digital Downloads](screenshots/gateways.png)
 
-5. **Paste your wallet.** Open the **PayGate.to Card** tab on the same page and fill in:
+5. **Enter your wallet, endpoint and checkout domain.** Open the **PayGate.to Card** tab on the same page and fill in:
 
    | Field | What to enter |
    |---|---|
