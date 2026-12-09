@@ -17,6 +17,7 @@ Instant Easy Digital Downloads payment gateway to accept credit or debit cards, 
   - when PayGate.to lists the payout addresses, at least 90% of the payout must go to your wallet;
   - the amount received is compared with the order total as it is at that moment, and recorded on the order.
 - Requires your own checkout domain and a free dedicated API endpoint ([custom domain guide](https://paygate.to/white-label-api-custom-domain-guide/)). The shared api.paygate.to and checkout.paygate.to no longer accept store payments.
+- No domain name? Use the free `workers.dev` address of a Cloudflare worker as your checkout domain, for example `paygate-api.your-subdomain.workers.dev` ([no-domain setup with screenshots](https://paygate.to/white-label-api-custom-domain-guide/#no-domain)).
 - Fees: **1% + provider fees**.
 
 📘 **Step-by-step guide:** [https://paygate.to/instant-payment-gateway/easy-digital-downloads/](https://paygate.to/instant-payment-gateway/easy-digital-downloads/)
